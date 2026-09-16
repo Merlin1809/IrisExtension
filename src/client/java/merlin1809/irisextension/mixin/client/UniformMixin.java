@@ -434,5 +434,10 @@ public class UniformMixin {
 		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_ender_dragon_crystals", () -> merlin1809.irisextension.Variables.crystalsAmount);
 		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_ender_dragon_players", () -> merlin1809.irisextension.Variables.playersCountDragon);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "IEXT_ender_dragon_progress", () -> merlin1809.irisextension.Variables.dragonProgress);
+
+		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_TICK_FROZEN", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level == null ? false : level.tickRateManager().isFrozen();
+		});
 	}
 }

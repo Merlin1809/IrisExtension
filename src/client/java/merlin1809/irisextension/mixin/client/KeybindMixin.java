@@ -25,7 +25,7 @@ public class KeybindMixin {
     @Inject(at = @At("HEAD"), method = "onEarlyInitialize")
 	private static void addKeybinds(CallbackInfo ci) {
         for (int i = 0; i < 10; i++) {
-		    customKeybinds[i] = IrisPlatformHelpers.getInstance().registerKeyBinding(new KeyMapping("iris_extension.keybind.key" + i, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), irisExtensionKeybindCategory));
+		    customKeybinds[i] = IrisPlatformHelpers.getInstance().registerKeyBinding(new KeyMapping("iris_extension.keybind.key" + i, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), irisExtensionKeybindCategory));
         }
 	}
 
