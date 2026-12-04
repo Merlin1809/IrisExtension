@@ -7,12 +7,13 @@ import net.irisshaders.iris.shaderpack.option.ShaderPackOptions;
 import net.irisshaders.iris.shaderpack.properties.ShaderProperties;
 import net.irisshaders.iris.uniforms.FrameUpdateNotifier;
 
+import com.llamalad7.mixinextras.sugar.Local;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import merlin1809.irisextension.Variables;
 
@@ -40,8 +41,8 @@ public class GetShaderPropertiesMixin {
     @Shadow
     private List<String> optionalFeatureFlags;
 
-    @Inject(at = @At("TAIL"), method = "<init>(Ljava/lang/String;Lnet/irisshaders/iris/shaderpack/option/ShaderPackOptions;Ljava/lang/Iterable;)V", locals = LocalCapture.CAPTURE_FAILHARD)
-    private void getShaderProperties(String contents, ShaderPackOptions shaderPackOptions, Iterable<StringPair> environmentDefines, CallbackInfo ci, String preprocessedContents, Properties preprocessed, Properties original) {
+    @Inject(at = @At("TAIL"), method = "<init>(Ljava/lang/String;Lnet/irisshaders/iris/shaderpack/option/ShaderPackOptions;Ljava/lang/Iterable;)V")
+    private void getShaderProperties(String contents, ShaderPackOptions shaderPackOptions, Iterable<StringPair> environmentDefines, CallbackInfo ci, @Local(ordinal = 0) Properties preprocessed) {
 		Variables.customKeyMethods = new int[10];
 
         for (int i = 0; i < 10; i++) {
