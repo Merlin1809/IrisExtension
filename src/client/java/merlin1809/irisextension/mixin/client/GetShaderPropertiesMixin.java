@@ -66,12 +66,12 @@ public class GetShaderPropertiesMixin {
 
             if (key.startsWith("iext.tessellation.")) {
                 String program = key.substring("iext.tessellation.".length());
-                if ("false".equals(value) || "off".equals(value)) {
+                if ("false".equals(value) || "off".equals(value) || "FALSE".equals(value) || "OFF".equals(value) || "False".equals(value) || "Off".equals(value)) {
                     Variables.tessellationPrograms.add(program);
                 }
             } else if (key.startsWith("iext.geometry.")) {
                 String program = key.substring("iext.geometry.".length());
-                if ("false".equals(value) || "off".equals(value)) {
+                if ("false".equals(value) || "off".equals(value) || "FALSE".equals(value) || "OFF".equals(value) || "False".equals(value) || "Off".equals(value)) {
                     Variables.geometryPrograms.add(program);
                 }
             }

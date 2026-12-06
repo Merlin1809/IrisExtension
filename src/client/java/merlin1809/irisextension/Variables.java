@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.joml.Vector3f;
+
 import merlin1809.irisextension.mixin.client.GetShaderPropertiesMixin;
 
 public class Variables {
@@ -30,6 +32,9 @@ public class Variables {
     public static int NONE = 0;
     public static int TOGGLE = 1;
     public static int HOLD = 2;
+
+    public static Vector3f fishPos = new Vector3f(0.0f);
+    public static long fishLastTick = 0l;
 
     public static int fromString(String s) {
         return switch (s.trim().toLowerCase(Locale.ROOT)) {

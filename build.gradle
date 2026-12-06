@@ -52,8 +52,7 @@ dependencies {
 	// implementation "maven.modrinth:NUFDZAKS:bFprRSZy"
 
 	// serene seasons
-	implementation "maven.modrinth:e0bNACJD:13sXhUkI"
-	
+	implementation "maven.modrinth:e0bNACJD:V9PxJPuw"	
 }
 
 processResources {

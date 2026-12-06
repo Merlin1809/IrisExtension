@@ -1,6 +1,9 @@
 package merlin1809.irisextension;
 
+import org.joml.Vector3f;
+
 import merlin1809.irisextension.networking.DragonUniformsPayload;
+import merlin1809.irisextension.networking.FishingUniformsPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,6 +21,11 @@ public class IrisExtensionClient implements ClientModInitializer {
             Variables.crystalsAmount = payload.crystalsAmount();
             Variables.playersCountDragon = payload.playerCount();
 			Variables.dragonProgress = payload.progress();
+         }));
+
+		 ClientPlayNetworking.registerGlobalReceiver(FishingUniformsPayload.ID, (payload, context) -> context.client().execute(() -> {
+            Variables.fishPos = new Vector3f(payload.x(), payload.y(), payload.z());
+			Variables.fishLastTick = context.client().level.getGameTime();
          }));
 	}
 }

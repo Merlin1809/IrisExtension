@@ -7,7 +7,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import it.unimi.dsi.fastutil.objects.Object2IntFunction;
+import merlin1809.irisextension.EntityTracker;
 import merlin1809.irisextension.Variables;
+import merlin1809.irisextension.mixin.FishingHookMixin;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import net.irisshaders.iris.shaderpack.materialmap.NamespacedId;
@@ -21,22 +23,32 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 // import net.oxcodsnet.beltborne_lanterns.common.BeltState;
-// import sereneseasons.api.season.SeasonHelper;
+import sereneseasons.api.season.SeasonHelper;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.effect.MobEffects;
 
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 @Mixin(IrisExclusiveUniforms.class)
@@ -51,34 +63,34 @@ public class UniformMixin {
 			uniforms.uniform1b(UniformUpdateFrequency.PER_FRAME, "IEXT_KEY_" + index, () -> merlin1809.irisextension.Variables.keyPressed[index]);
 		}
 
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSeason().ordinal() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_sub_season", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSubSeason().ordinal() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_tropical_season", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getTropicalSeason().ordinal() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_cycle_ticks", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSeasonCycleTicks() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_day_duration", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getDayDuration() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_sub_season_duration", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSubSeasonDuration() : 0;
-		// });
-		// uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_day", () -> {
-		// 	ClientLevel level = Minecraft.getInstance().level;
-		// 	return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getDay() : 0;
-		// });
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSeason().ordinal() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_sub_season", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSubSeason().ordinal() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_tropical_season", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getTropicalSeason().ordinal() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_cycle_ticks", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSeasonCycleTicks() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_day_duration", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getDayDuration() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_sub_season_duration", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getSubSeasonDuration() : 0;
+		});
+		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_season_day", () -> {
+			ClientLevel level = Minecraft.getInstance().level;
+			return level != null && isSereneSeasonsLoaded ? SeasonHelper.getSeasonState(level).getDay() : 0;
+		});
 		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_poison_effect", () -> {
 			Player player = Minecraft.getInstance().player;
 			if (player == null) {
@@ -194,6 +206,54 @@ public class UniformMixin {
 				}
 			}
 		});
+
+		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_hook_in_water", () -> {
+			Player player = Minecraft.getInstance().player;
+			if (player == null) {
+				return false;
+			} else {
+				FishingHook hook = player.fishing;
+				if(hook == null) {
+					return false;
+				} else {
+
+					float liquidHeight = 0.0F;
+					BlockPos blockPos = hook.blockPosition();
+					FluidState fluidState = hook.level().getFluidState(blockPos);
+					if (fluidState.is(FluidTags.WATER)) {
+						liquidHeight = fluidState.getHeight(hook.level(), blockPos);
+					}
+
+					boolean isInWater = liquidHeight > 0.0F;
+					return isInWater;
+				}
+			}
+		});
+
+		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_hook_biting", () -> {
+			Player player = Minecraft.getInstance().player;
+			if (player == null) {
+				return false;
+			} else {
+				FishingHook hook = player.fishing;
+
+				if (hook == null) {
+					return false;
+				} else {
+					return ((FishingHookMixin) hook).isBiting();
+				}
+			}
+		});
+
+		uniforms.uniform3f(UniformUpdateFrequency.PER_TICK, "IEXT_hook_relative_fish_position", () -> {
+			Minecraft minecraft = Minecraft.getInstance();
+
+			if (minecraft.level == null || Variables.fishPos == null) return new Vector3f(0.0f);
+    		if (minecraft.level.getGameTime() - Variables.fishLastTick > 2) return new Vector3f(0.0f);
+
+			return Variables.fishPos;
+		});
+
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "IEXT_attack_cooldown", () -> {
 			Player player = Minecraft.getInstance().player;
 			if (player == null) {
@@ -435,9 +495,22 @@ public class UniformMixin {
 		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "IEXT_ender_dragon_players", () -> merlin1809.irisextension.Variables.playersCountDragon);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "IEXT_ender_dragon_progress", () -> merlin1809.irisextension.Variables.dragonProgress);
 
-		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_TICK_FROZEN", () -> {
+		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_tick_frozen", () -> {
 			ClientLevel level = Minecraft.getInstance().level;
 			return level == null ? false : level.tickRateManager().isFrozen();
 		});
+
+		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "IEXT_paused", () -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			return minecraft.isPaused();
+		});
+
+		updateNotifier.addListener(EntityTracker::update);
+
+		for (int i = 0; i < 10; i++) {
+			final int index = i;
+			uniforms.uniform4f(PER_FRAME, "IEXT_swimming_entity" + (i + 1), () -> EntityTracker.getRelativeSwimmingPos(index));
+		}
+
 	}
 }

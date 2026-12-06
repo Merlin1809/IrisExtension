@@ -30,7 +30,7 @@ public class DefineMixin {
    @Inject(at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableList;copyOf(Ljava/util/Collection;)Lcom/google/common/collect/ImmutableList;"), method = "createStandardEnvironmentDefines")
     private static void addDefines(CallbackInfoReturnable<ImmutableList<StringPair>> ci, @Local ArrayList<StringPair> standardDefines) {
         define(standardDefines, "IEXT_ENABLED");
-        define(standardDefines, "IEXT_VERSION", "010003");
+        define(standardDefines, "IEXT_VERSION", "010100");
         if (Variables.isSereneSeasonsLoaded) {
             define(standardDefines, "SERENE_SEASONS");
         }
