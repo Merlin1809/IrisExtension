@@ -82,7 +82,7 @@ public class ShaderScreenMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void renderKeybindPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void renderKeybindPanel(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!hasKeybinds() || guiHidden) return;
         ShaderPackScreen self = (ShaderPackScreen)(Object)this;
         Font font = Minecraft.getInstance().font;
